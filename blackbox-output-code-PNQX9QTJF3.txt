@@ -1,0 +1,243 @@
+        private void CreateDataGrid()
+        {
+            Panel dgvPanel = new Panel() { Dock = DockStyle.Fill, Padding = new Padding(15) };
+
+            dgvStudents = new DataGridView()
+            {
+                Dock = DockStyle.Fill,
+                BackgroundColor = Color.White,
+                BorderStyle = BorderStyle.None,
+                GridColor = Color.FromArgb(230, 230, 230),
+                CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
+                ReadOnly = true,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                AllowUserToAddRows = false,
+                RowHeadersVisible = false,
+                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+            };
+
+            // Styling
+            dgvStudents.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 249, 250);
+            dgvStudents.DefaultCellStyle.Font = new Font("Segoe UI", 10);
+            dgvStudents.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(52, 152, 219);
+            dgvStudents.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvStudents.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 11, FontStyle.Bold);
+
+            dgvStudents.CellDoubleClick += DgvStudents_CellDoubleClick;
+            dgvPanel.Controls.Add(dgvStudents);
+            this.Controls.Add(dgvPanel);
+        }
+
+        private void LoadStudents(string search = "")
+        {
+            try
+            {
+                using (MySqlConnection conn = new MySqlConnection(GetConnectionString()))
+                {
+                    conn.Open();
+                    string query = search.Trim() == ""
+                        ? "SELECT * FROM students ORDER BY id DESC"
+                        : "SELECT * FROM students WHERE student_id LIKE @search OR first_name LIKE @search OR last_name LIKE @search OR course LIKE @search ORDER BY id DESC";
+
+                    MySqlCommand cmd = new MySqlCommand(query, conn);
+                    if (!string.IsNullOrEmpty(search)) cmd.Parameters.AddWithValue("@search", $"%{search}%");
+
+                    MySqlDataAdapter adapter = new MySqlDataAdapter(cmd);
+                    DataTable dt = new DataTable();
+                    adapter.Fill(dt);
+
+                    dgvStudents.DataSource = dt;
+                    lblStatus.Text = $"📊 Showing {dt.Rows.Count} students";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"❌ Error loading students:\n{ex.Message}", "Database Error", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void SearchStudents() => LoadStudents(txtSearch.Text);
+
+        private bool ValidateInputs()
+        {
+            if (string.IsNullOrWhiteSpace(txtStudentID.Text) ||
+                string.IsNullOrWhiteSpace(txtFirstName.Text) ||
+                string.IsNullOrWhiteSpace(txtLastName.Text))
+            {
+                MessageBox.Show("❌ Required fields: Student ID, First Name, Last Name", "Validation Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            return true;
+        }
+
+        private void BtnAdd_Click(object sender, EventArgs e)
+        {
+            if (!ValidateInputs()) return;
+
+            try
+            {
+                using (MySqlConnection conn = new MySqlConnection(GetConnectionString()))
+                {
+                    conn.Open();
+                    string query = @"INSERT INTO students 
+                                   (student_id, first_name, last_name, email, phone, address, guardian_name, 
+                                    guardian_contact, guardian_relation, course, year_level, date_enrolled, status) 
+                                   VALUES (@sid, @fname, @lname, @email, @phone, @addr, @gname, @gcontact, 
+                                           @grel, @course, @year, @date, @status)";
+
+                    MySqlCommand cmd = new MySqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@sid", txtStudentID.Text.Trim());
+                    cmd.Parameters.AddWithValue("@fname", txtFirstName.Text.Trim());
+                    cmd.Parameters.AddWithValue("@lname", txtLastName.Text.Trim());
+                    cmd.Parameters.AddWithValue("@email", txtEmail.Text.Trim());
+                    cmd.Parameters.AddWithValue("@phone", txtPhone.Text.Trim());
+                    cmd.Parameters.AddWithValue("@addr", txtAddress.Text.Trim());
+                    cmd.Parameters.AddWithValue("@gname", txtGuardianName.Text.Trim());
+                    cmd.Parameters.AddWithValue("@gcontact", txtGuardianContact.Text.Trim());
+                    cmd.Parameters.AddWithValue("@grel", txtGuardianRelation.Text.Trim());
+                    cmd.Parameters.AddWithValue("@course", txtCourse.Text.Trim());
+                    cmd.Parameters.AddWithValue("@year", txtYear.Text.Trim());
+                    cmd.Parameters.AddWithValue("@date", dtpEnrolled.Value.Date);
+                    cmd.Parameters.AddWithValue("@status", "Active");
+
+                    int result = cmd.ExecuteNonQuery();
+                    if (result > 0)
+                    {
+                        MessageBox.Show("✅ Student added successfully!", "Success", 
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        LoadStudents();
+                        ClearFields();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"❌ Error adding student:\n{ex.Message}", "Error", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void BtnUpdate_Click(object sender, EventArgs e)
+        {
+            if (!ValidateInputs() || dgvStudents.CurrentRow == null) return;
+
+            try
+            {
+                using (MySqlConnection conn = new MySqlConnection(GetConnectionString()))
+                {
+                    conn.Open();
+                    string query = @"UPDATE students SET first_name=@fname, last_name=@lname, email=@email, 
+                                   phone=@phone, address=@addr, guardian_name=@gname, guardian_contact=@gcontact,
+                                   guardian_relation=@grel, course=@course, year_level=@year, date_enrolled=@date, 
+                                   status=@status WHERE student_id=@sid";
+
+                    MySqlCommand cmd = new MySqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@sid", txtStudentID.Text.Trim());
+                    cmd.Parameters.AddWithValue("@fname", txtFirstName.Text.Trim());
+                    // ... add all other parameters same as Add
+
+                    int result = cmd.ExecuteNonQuery();
+                    if (result > 0)
+                    {
+                        MessageBox.Show("✅ Student updated successfully!", "Success", 
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        LoadStudents();
+                        ClearFields();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"❌ Error updating student:\n{ex.Message}", "Error", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void BtnDelete_Click(object sender, EventArgs e)
+        {
+            if (dgvStudents.CurrentRow == null)
+            {
+                MessageBox.Show("❌ Please select a student to delete!", "No Selection", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var result = MessageBox.Show("🗑️ Are you sure you want to delete this student?", "Confirm Delete", 
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+            if (result == DialogResult.Yes)
+            {
+                try
+                {
+                    using (MySqlConnection conn = new MySqlConnection(GetConnectionString()))
+                    {
+                        conn.Open();
+                        string query = "DELETE FROM students WHERE student_id=@sid";
+                        MySqlCommand cmd = new MySqlCommand(query, conn);
+                        cmd.Parameters.AddWithValue("@sid", txtStudentID.Text.Trim());
+
+                        int rows = cmd.ExecuteNonQuery();
+                        if (rows > 0)
+                        {
+                            MessageBox.Show("✅ Student deleted successfully!", "Success", 
+                                MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            LoadStudents();
+                            ClearFields();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"❌ Error deleting student:\n{ex.Message}", "Error", 
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void BtnClear_Click(object sender, EventArgs e) => ClearFields();
+
+        private void DgvStudents_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                DataGridViewRow row = dgvStudents.Rows[e.RowIndex];
+                txtStudentID.Text = row.Cells["student_id"].Value?.ToString() ?? "";
+                txtStudentID.ReadOnly = true; // Prevent editing Student ID
+                txtFirstName.Text = row.Cells["first_name"].Value?.ToString() ?? "";
+                txtLastName.Text = row.Cells["last_name"].Value?.ToString() ?? "";
+                txtEmail.Text = row.Cells["email"].Value?.ToString() ?? "";
+                txtPhone.Text = row.Cells["phone"].Value?.ToString() ?? "";
+                txtAddress.Text = row.Cells["address"].Value?.ToString() ?? "";
+                txtGuardianName.Text = row.Cells["guardian_name"].Value?.ToString() ?? "";
+                txtGuardianContact.Text = row.Cells["guardian_contact"].Value?.ToString() ?? "";
+                txtGuardianRelation.Text = row.Cells["guardian_relation"].Value?.ToString() ?? "";
+                txtCourse.Text = row.Cells["course"].Value?.ToString() ?? "";
+                txtYear.Text = row.Cells["year_level"].Value?.ToString() ?? "";
+                
+                if (row.Cells["date_enrolled"].Value != DBNull.Value)
+                    dtpEnrolled.Value = (DateTime)row.Cells["date_enrolled"].Value;
+            }
+        }
+
+        private void ClearFields()
+        {
+            txtStudentID.Clear();
+            txtFirstName.Clear();
+            txtLastName.Clear();
+            txtEmail.Clear();
+            txtPhone.Clear();
+            txtAddress.Clear();
+            txtGuardianName.Clear();
+            txtGuardianContact.Clear();
+            txtGuardianRelation.Clear();
+            txtCourse.Clear();
+            txtYear.Clear();
+            txtStudentID.ReadOnly = false;
+            dtpEnrolled.Value = DateTime.Now;
+            txtStudentID.Focus();
+        }
+    }
+}

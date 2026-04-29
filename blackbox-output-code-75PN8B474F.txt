@@ -1,0 +1,82 @@
+        private TextBox CreateInputField(Panel parent, string labelText, int x, int y, int width, bool readOnly = false)
+        {
+            Label lbl = new Label()
+            {
+                Text = labelText,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                Location = new Point(x, y),
+                Size = new Size(130, 30),
+                ForeColor = Color.FromArgb(44, 62, 80)
+            };
+
+            TextBox txt = new TextBox()
+            {
+                Location = new Point(x + 135, y),
+                Size = new Size(width, 35),
+                Font = new Font("Segoe UI", 11),
+                BorderStyle = BorderStyle.FixedSingle,
+                ReadOnly = readOnly,
+                Padding = new Padding(10)
+            };
+
+            parent.Controls.AddRange(new Control[] { lbl, txt });
+            return txt;
+        }
+
+        private DateTimePicker CreateDatePicker(Panel parent, string labelText, int x, int y)
+        {
+            Label lbl = new Label()
+            {
+                Text = labelText,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                Location = new Point(x, y),
+                Size = new Size(130, 30)
+            };
+
+            DateTimePicker dtp = new DateTimePicker()
+            {
+                Location = new Point(x + 135, y),
+                Size = new Size(180, 35),
+                Format = DateTimePickerFormat.Short,
+                Font = new Font("Segoe UI", 11)
+            };
+
+            parent.Controls.AddRange(new Control[] { lbl, dtp });
+            return dtp;
+        }
+
+        private void CreateButtonsPanel()
+        {
+            Panel buttonPanel = new Panel()
+            {
+                Dock = DockStyle.Top,
+                Height = 70,
+                BackColor = Color.FromArgb(236, 240, 241),
+                Padding = new Padding(30)
+            };
+
+            btnAdd = CreateActionButton("➕ ADD STUDENT", 0, Color.FromArgb(46, 204, 113), BtnAdd_Click);
+            btnUpdate = CreateActionButton("✏️ UPDATE", 160, Color.FromArgb(243, 156, 18), BtnUpdate_Click);
+            btnDelete = CreateActionButton("🗑️ DELETE", 320, Color.FromArgb(231, 76, 60), BtnDelete_Click);
+            btnClear = CreateActionButton("🔄 CLEAR", 480, Color.FromArgb(149, 165, 166), BtnClear_Click);
+
+            buttonPanel.Controls.AddRange(new Control[] { btnAdd, btnUpdate, btnDelete, btnClear });
+            this.Controls.Add(buttonPanel);
+        }
+
+        private Button CreateActionButton(string text, int xOffset, Color backColor, EventHandler clickHandler)
+        {
+            Button btn = new Button()
+            {
+                Text = text,
+                Location = new Point(30 + xOffset, 18),
+                Size = new Size(140, 45),
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                BackColor = backColor,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                FlatAppearance = { BorderSize = 0 }
+            };
+            btn.Click += clickHandler;
+            return btn;
+        }

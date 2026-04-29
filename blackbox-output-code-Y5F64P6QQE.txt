@@ -1,0 +1,95 @@
+        private void SetupStudentForm()
+        {
+            this.Text = "👨‍🎓 Student Management System";
+            this.Size = new Size(1350, 850);
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.WindowState = FormWindowState.Maximized;
+            this.BackColor = Color.FromArgb(248, 249, 250);
+
+            CreateHeader();
+            CreateSearchPanel();
+            CreateInputPanels();
+            CreateButtonsPanel();
+            CreateDataGrid();
+        }
+
+        private void CreateHeader()
+        {
+            Panel header = new Panel()
+            {
+                Dock = DockStyle.Top,
+                Height = 80,
+                BackColor = Color.FromArgb(52, 152, 219)
+            };
+
+            Label title = new Label()
+            {
+                Text = "👨‍🎓 STUDENT MANAGEMENT",
+                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                ForeColor = Color.White,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            header.Controls.Add(title);
+            this.Controls.Add(header);
+        }
+
+        private void CreateSearchPanel()
+        {
+            Panel searchPanel = new Panel()
+            {
+                Dock = DockStyle.Top,
+                Height = 70,
+                BackColor = Color.White,
+                Padding = new Padding(20)
+            };
+
+            Label lblSearch = new Label()
+            {
+                Text = "🔍 Search Students:",
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                Location = new Point(10, 20),
+                Size = new Size(150, 30),
+                ForeColor = Color.FromArgb(52, 152, 219)
+            };
+
+            txtSearch = new TextBox()
+            {
+                Location = new Point(170, 20),
+                Size = new Size(300, 35),
+                Font = new Font("Segoe UI", 12),
+                BorderStyle = BorderStyle.FixedSingle,
+                Padding = new Padding(12)
+            };
+
+            btnSearch = new Button()
+            {
+                Text = "🔍 SEARCH",
+                Location = new Point(480, 20),
+                Size = new Size(100, 35),
+                BackColor = Color.FromArgb(52, 152, 219),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                FlatStyle = FlatStyle.Flat
+            };
+
+            btnRefresh = new Button()
+            {
+                Text = "🔄 REFRESH",
+                Location = new Point(590, 20),
+                Size = new Size(100, 35),
+                BackColor = Color.FromArgb(46, 204, 113),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                FlatStyle = FlatStyle.Flat
+            };
+
+            searchPanel.Controls.AddRange(new Control[] { lblSearch, txtSearch, btnSearch, btnRefresh });
+            this.Controls.Add(searchPanel);
+
+            // Events
+            btnSearch.Click += (s, e) => SearchStudents();
+            btnRefresh.Click += (s, e) => LoadStudents();
+            txtSearch.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) SearchStudents(); };
+        }

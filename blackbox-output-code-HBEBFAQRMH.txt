@@ -1,0 +1,162 @@
+using MySql.Data.MySqlClient;
+using System;
+using System.Configuration;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace StudentInfoSystem
+{
+    public partial class frmLogin : Form
+    {
+        private TextBox txtUsername;
+        private TextBox txtPassword;
+        private Button btnLogin;
+        private Label lblTitle;
+        private PictureBox picLogo;
+
+        public frmLogin()
+        {
+            InitializeComponent();
+            this.FormBorderStyle = FormBorderStyle.None;
+            this.Size = new Size(450, 400);
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.BackColor = Color.FromArgb(248, 249, 250);
+            SetupLoginForm();
+        }
+
+        private void SetupLoginForm()
+        {
+            // Background Panel
+            Panel bgPanel = new Panel()
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.White,
+                BorderRadius = 20
+            };
+
+            // Logo
+            picLogo = new PictureBox()
+            {
+                Size = new Size(120, 120),
+                Location = new Point(165, 30),
+                SizeMode = PictureBoxSizeMode.StretchImage,
+                Image = SystemIcons.Shield.ToBitmap() // Default icon
+            };
+
+            // Title
+            lblTitle = new Label()
+            {
+                Text = "🎓 SIS Login",
+                Font = new Font("Segoe UI", 28, FontStyle.Bold),
+                ForeColor = Color.FromArgb(52, 152, 219),
+                Location = new Point(140, 160),
+                Size = new Size(170, 40),
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            // Username
+            Label lblUser = new Label()
+            {
+                Text = "👤 Username",
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                Location = new Point(50, 220),
+                Size = new Size(100, 25)
+            };
+
+            txtUsername = new TextBox()
+            {
+                Location = new Point(50, 250),
+                Size = new Size(350, 40),
+                Font = new Font("Segoe UI", 12),
+                BorderStyle = BorderStyle.FixedSingle,
+                Padding = new Padding(15)
+            };
+
+            // Password
+            Label lblPass = new Label()
+            {
+                Text = "🔒 Password",
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                Location = new Point(50, 310),
+                Size = new Size(100, 25)
+            };
+
+            txtPassword = new TextBox()
+            {
+                Location = new Point(50, 340),
+                Size = new Size(350, 40),
+                Font = new Font("Segoe UI", 12),
+                PasswordChar = '*',
+                BorderStyle = BorderStyle.FixedSingle,
+                Padding = new Padding(15)
+            };
+
+            // Login Button
+            btnLogin = new Button()
+            {
+                Text = "🚀 LOGIN",
+                Location = new Point(50, 400),
+                Size = new Size(350, 50),
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                BackColor = Color.FromArgb(52, 152, 219),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
+
+            bgPanel.Controls.AddRange(new Control[] { 
+                picLogo, lblTitle, lblUser, txtUsername, lblPass, txtPassword, btnLogin 
+            });
+
+            this.Controls.Add(bgPanel);
+            btnLogin.Click += BtnLogin_Click;
+            txtPassword.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) BtnLogin_Click(s, e); };
+        }
+
+        private void BtnLogin_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtUsername.Text) || string.IsNullOrWhiteSpace(txtPassword.Text))
+            {
+                MessageBox.Show("Please enter username and password!", "⚠️ Validation Error", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            string connString = ConfigurationManager.ConnectionStrings["SISConnection"].ConnectionString;
+            
+            using (MySqlConnection conn = new MySqlConnection(connString))
+            {
+                try
+                {
+                    conn.Open();
+                    string query = "SELECT * FROM admins WHERE username=@user AND password=MD5(@pass)";
+                    
+                    MySqlCommand cmd = new MySqlCommand(query, conn);
+                    cmd.Parameters.AddWithValue("@user", txtUsername.Text.Trim());
+                    cmd.Parameters.AddWithValue("@pass", txtPassword.Text.Trim());
+                    
+                    MySqlDataReader reader = cmd.ExecuteReader();
+                    
+                    if (reader.Read())
+                    {
+                        MessageBox.Show("✅ Login Successful! Welcome back!", "Success", 
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        this.Hide();
+                        new Form1().Show();
+                    }
+                    else
+                    {
+                        MessageBox.Show("❌ Invalid username or password!", "Login Failed", 
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        txtPassword.Clear();
+                        txtUsername.Focus();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"❌ Database Connection Error:\n{ex.Message}", "Connection Error", 
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+    }
+}

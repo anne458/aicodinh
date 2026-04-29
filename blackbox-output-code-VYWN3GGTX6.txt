@@ -1,0 +1,194 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace StudentInfoSystem
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+            SetupDashboard();
+        }
+
+        private void SetupDashboard()
+        {
+            this.Text = "🏫 Student Information System - Dashboard";
+            this.Size = new Size(900, 650);
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.FormBorderStyle = FormBorderStyle.FixedSingle;
+            this.MaximizeBox = false;
+            this.BackColor = Color.FromArgb(248, 249, 250);
+
+            // Header
+            CreateHeader();
+
+            // Stats Cards
+            CreateStatsCards();
+
+            // Navigation Buttons
+            CreateNavigationButtons();
+
+            // Footer
+            CreateFooter();
+        }
+
+        private void CreateHeader()
+        {
+            Panel header = new Panel()
+            {
+                Dock = DockStyle.Top,
+                Height = 100,
+                BackColor = Color.FromArgb(52, 152, 219)
+            };
+
+            Label title = new Label()
+            {
+                Text = "🎓 STUDENT INFORMATION SYSTEM",
+                Font = new Font("Segoe UI", 24, FontStyle.Bold),
+                ForeColor = Color.White,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            Label subtitle = new Label()
+            {
+                Text = "Intermediate Programming & Database Management System",
+                Font = new Font("Segoe UI", 12),
+                ForeColor = Color.FromArgb(236, 240, 241),
+                Dock = DockStyle.Bottom,
+                Height = 30,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            header.Controls.AddRange(new Control[] { title, subtitle });
+            this.Controls.Add(header);
+        }
+
+        private void CreateStatsCards()
+        {
+            FlowLayoutPanel statsPanel = new FlowLayoutPanel()
+            {
+                Dock = DockStyle.Top,
+                Height = 120,
+                Padding = new Padding(20),
+                BackColor = Color.White
+            };
+
+            string[] stats = { "Total Students\n125", "Active\n110", "1st Year\n45" };
+            Color[] colors = { Color.FromArgb(52, 152, 219), Color.FromArgb(46, 204, 113), Color.FromArgb(155, 89, 182) };
+
+            for (int i = 0; i < stats.Length; i++)
+            {
+                Panel card = new Panel()
+                {
+                    Size = new Size(220, 90),
+                    BackColor = colors[i],
+                    BorderRadius = 15
+                };
+
+                Label statLabel = new Label()
+                {
+                    Text = stats[i],
+                    Font = new Font("Segoe UI", 16, FontStyle.Bold),
+                    ForeColor = Color.White,
+                    Dock = DockStyle.Fill,
+                    TextAlign = ContentAlignment.MiddleCenter
+                };
+
+                card.Controls.Add(statLabel);
+                statsPanel.Controls.Add(card);
+            }
+
+            this.Controls.Add(statsPanel);
+        }
+
+        private void CreateNavigationButtons()
+        {
+            TableLayoutPanel navPanel = new TableLayoutPanel()
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 2,
+                Padding = new Padding(40)
+            };
+
+            Button[] buttons = {
+                CreateNavButton("👨‍🎓 Manage Students", () => new StudentsForm().ShowDialog()),
+                CreateNavButton("📊 Generate Reports", () => new ReportsForm().ShowDialog()),
+                CreateNavButton("⚙️ System Settings", () => MessageBox.Show("Settings Coming Soon!")),
+                CreateNavButton("📈 Dashboard Analytics", () => MessageBox.Show("Analytics Coming Soon!"))
+            };
+
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                navPanel.Controls.Add(buttons[i], i % 2, i / 2);
+            }
+
+            this.Controls.Add(navPanel);
+        }
+
+        private Button CreateNavButton(string text, Action clickAction)
+        {
+            Button btn = new Button()
+            {
+                Text = text,
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                BackColor = Color.White,
+                ForeColor = Color.FromArgb(52, 152, 219),
+                FlatStyle = FlatStyle.Flat,
+                Size = new Size(350, 120),
+                Margin = new Padding(15)
+            };
+
+            btn.FlatAppearance.BorderSize = 2;
+            btn.FlatAppearance.BorderColor = Color.FromArgb(52, 152, 219);
+            btn.Click += (s, e) => clickAction();
+
+            return btn;
+        }
+
+        private void CreateFooter()
+        {
+            Panel footer = new Panel()
+            {
+                Dock = DockStyle.Bottom,
+                Height = 50,
+                BackColor = Color.FromArgb(44, 62, 80)
+            };
+
+            Label footerText = new Label()
+            {
+                Text = "© 2024 Student Information System | Developed for Intermediate Programming & Database",
+                Font = new Font("Segoe UI", 9),
+                ForeColor = Color.FromArgb(189, 195, 199),
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            Button btnLogout = new Button()
+            {
+                Text = "🚪 Logout",
+                Location = new Point(780, 10),
+                Size = new Size(100, 30),
+                BackColor = Color.FromArgb(231, 76, 60),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
+            btnLogout.Click += (s, e) => { this.Close(); new frmLogin().Show(); };
+
+            footer.Controls.AddRange(new Control[] { footerText, btnLogout });
+            this.Controls.Add(footer);
+        }
+    }
+
+    // Extension method for rounded corners
+    public static class PanelExtensions
+    {
+        public static void SetBorderRadius(this Panel panel, int radius)
+        {
+            // Custom painting for rounded corners can be added here
+        }
+    }
+}

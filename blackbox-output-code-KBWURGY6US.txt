@@ -1,0 +1,119 @@
+        private void CreateInputPanels()
+        {
+            TableLayoutPanel mainInputPanel = new TableLayoutPanel()
+            {
+                Dock = DockStyle.Top,
+                Height = 320,
+                ColumnCount = 2,
+                Padding = new Padding(20),
+                RowCount = 1,
+                BackColor = Color.FromArgb(245, 245, 245)
+            };
+
+            // Left Panel - Personal Info
+            Panel personalPanel = CreatePersonalInfoPanel();
+            mainInputPanel.Controls.Add(personalPanel, 0, 0);
+
+            // Right Panel - Academic & Address
+            Panel academicPanel = CreateAcademicInfoPanel();
+            mainInputPanel.Controls.Add(academicPanel, 1, 0);
+
+            // Guardian Panel
+            Panel guardianPanel = CreateGuardianPanel();
+            guardianPanel.Dock = DockStyle.Top;
+            guardianPanel.Height = 120;
+            this.Controls.Add(guardianPanel);
+            this.Controls.Add(mainInputPanel);
+        }
+
+        private Panel CreatePersonalInfoPanel()
+        {
+            Panel panel = new Panel()
+            {
+                Padding = new Padding(20),
+                Size = new Size(600, 280),
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            Label title = new Label()
+            {
+                Text = "👤 PERSONAL INFORMATION",
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                Location = new Point(15, 15),
+                Size = new Size(250, 30),
+                ForeColor = Color.FromArgb(52, 152, 219)
+            };
+
+            int y = 55;
+            txtStudentID = CreateInputField(panel, "🆔 Student ID:", 15, y, 180, true);
+            y += 50;
+            txtFirstName = CreateInputField(panel, "👤 First Name:", 15, y, 220);
+            txtLastName = CreateInputField(panel, "👤 Last Name:", 260, y, 220);
+            y += 50;
+            txtEmail = CreateInputField(panel, "📧 Email:", 15, y, 220);
+            txtPhone = CreateInputField(panel, "📱 Phone:", 260, y, 180);
+
+            panel.Controls.Add(title);
+            return panel;
+        }
+
+        private Panel CreateAcademicInfoPanel()
+        {
+            Panel panel = new Panel()
+            {
+                Padding = new Padding(20),
+                Size = new Size(600, 280),
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            Label title = new Label()
+            {
+                Text = "🎓 ACADEMIC & ADDRESS",
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                Location = new Point(15, 15),
+                Size = new Size(250, 30),
+                ForeColor = Color.FromArgb(52, 152, 219)
+            };
+
+            int y = 55;
+            txtAddress = CreateInputField(panel, "🏠 Address:", 15, y, 520);
+            txtAddress.Multiline = true;
+            txtAddress.Height = 70;
+
+            y += 85;
+            txtCourse = CreateInputField(panel, "📚 Course:", 15, y, 200);
+            txtYear = CreateInputField(panel, "📅 Year Level:", 230, y, 120);
+            dtpEnrolled = CreateDatePicker(panel, "📅 Date Enrolled:", 370, y);
+
+            panel.Controls.Add(title);
+            return panel;
+        }
+
+        private Panel CreateGuardianPanel()
+        {
+            Panel panel = new Panel()
+            {
+                Padding = new Padding(20),
+                Height = 120,
+                BackColor = Color.FromArgb(255, 248, 220),
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            Label title = new Label()
+            {
+                Text = "👨‍👩‍👧 GUARDIAN INFORMATION",
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                Location = new Point(15, 15),
+                Size = new Size(300, 30),
+                ForeColor = Color.FromArgb(230, 126, 34)
+            };
+
+            txtGuardianName = CreateInputField(panel, "👤 Guardian Name:", 15, 55, 220);
+            txtGuardianContact = CreateInputField(panel, "📱 Contact:", 260, 55, 180);
+            txtGuardianRelation = CreateInputField(panel, "👪 Relation:", 460, 55, 150);
+
+            panel.Controls.Add(title);
+            return panel;
+        }

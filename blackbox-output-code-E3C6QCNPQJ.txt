@@ -1,0 +1,14 @@
+StudentInfoSystem/
+├── StudentInfoSystem.sln
+├── StudentInfoSystem/
+│   ├── Program.cs
+│   ├── Form1.cs (Dashboard)
+│   ├── frmLogin.Designer.cs
+│   ├── frmLogin.cs
+│   ├── StudentsForm.Designer.cs  
+│   ├── StudentsForm.cs
+│   ├── ReportsForm.cs
+│   ├── ReportsForm.Designer.cs
+│   └── App.config
+└── Database/
+    └── sis_database.sql
